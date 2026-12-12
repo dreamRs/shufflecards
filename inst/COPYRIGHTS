@@ -1,0 +1,14 @@
+The shufflecards package as a whole is distributed under GPL-3.
+
+The package bundles the following third-party components:
+
+- Shuffle.js 7.1.0 (inst/shufflecards/shufflecards.js)
+  Copyright (c) Glen Cheney - MIT License
+  https://github.com/glen-cheney/Shuffle
+  The bundle is built with esbuild from the sources in the 'srcjs/' folder
+  of the package repository: https://github.com/dreamRs/shufflecards
+
+- CSS Playing Cards 2.0 (inst/css-playing-cards/)
+  Copyright (c) Jeff Yaus
+  http://jyaus.github.io/css-playing-cards/
+  Classes have been prefixed with "sc-pcard" to avoid conflicts with Bootstrap.

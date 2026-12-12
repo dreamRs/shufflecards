@@ -2,12 +2,12 @@
 % Please edit documentation in R/markdown.R
 \name{as_girafe}
 \alias{as_girafe}
-\title{Convert a `ggplot2`  object to `ggiraph::girafe`}
+\title{Convert a \code{ggplot2} object to \code{ggiraph::girafe}}
 \usage{
 as_girafe(p, width = 400, height = 300, ...)
 }
 \arguments{
-\item{p}{A `ggplot2` object.}
+\item{p}{A \code{ggplot2} object.}
 
 \item{width}{Width, in numeric and pixels.}
 
@@ -15,7 +15,18 @@ as_girafe(p, width = 400, height = 300, ...)
 
 \item{...}{Arguments passed to \code{\link[ggiraph]{girafe}}.}
 }
+\value{
+A \code{shiny.tag} object containing a \code{girafe} htmlwidget.
+}
 \description{
-\code{\link{shuffle_widget}} generates HTML tags, to represent `ggplot2` objects you need to convert them.
-This is the purpose of this function, you can also use `ggiraph` or `plotly`.
+\code{\link{shuffle_widget}} generates HTML tags, to represent
+ \code{ggplot2} objects you need to convert them.
+ This is the purpose of this function, you can also use \code{ggiraph} or \code{plotly} directly.
+}
+\examples{
+\dontshow{if (requireNamespace("ggiraph", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+library(ggplot2)
+p <- ggplot(mtcars) + geom_point(aes(wt, mpg))
+as_girafe(p, width = 300, height = 200)
+\dontshow{\}) # examplesIf}
 }

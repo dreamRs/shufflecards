@@ -1,8 +1,9 @@
-context("test-utils")
 
 test_that("validate_card works", {
   expect_silent(validate_card(shuffle_card()))
   expect_error(validate_card(tags$div()))
+  card <- validate_card(shuffle_card(), "grid")
+  expect_identical(card$attribs$`data-shuffleId`, "grid")
 })
 
 test_that("validate_cards works", {
@@ -10,18 +11,8 @@ test_that("validate_cards works", {
   expect_error(validate_cards(tagList(tags$div(), tags$div())))
 })
 
-test_that("removeDependencies works", {
-  tag_dep <- attachDependencies(
-    tags$div(),
-    shuffle_dependencies()
-  )
-  tag_dep <- removeDependencies(tag_dep)
-  expect_null(htmltools::htmlDependencies(tag_dep))
-})
-
 test_that("snake_to_camel works", {
-  camelCase <- snake_to_camel("var_name")
-  expect_identical(camelCase, "varName")
+  expect_identical(snake_to_camel("var_name"), "varName")
 })
 
 test_that("get_eval works", {
@@ -29,3 +20,14 @@ test_that("get_eval works", {
   expect_identical(evals, "eval")
 })
 
+test_that("random_id doesn't change the random seed", {
+  set.seed(42)
+  seed <- .Random.seed
+  random_id()
+  expect_identical(seed, .Random.seed)
+  expect_false(identical(random_id(), random_id()))
+})
+
+test_that("json_script escapes closing tags", {
+  expect_false(grepl("</script>", json_script("</script>", auto_unbox = TRUE), fixed = TRUE))
+})

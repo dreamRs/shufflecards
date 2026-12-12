@@ -29,6 +29,9 @@ to refer to the unique ID associated with the card.}
 
 \item{session}{The \code{session} object passed to function given to shinyServer.}
 }
+\value{
+No value, a message is sent to the browser.
+}
 \description{
 Use in a \strong{Shiny} app to filter cards by a custom value.
 }
@@ -100,7 +103,7 @@ if (interactive()) {
       }
 
       # Create a df to filters values
-      data_frame(num = 1:12) \%>\%
+      data.frame(num = 1:12) \%>\%
         mutate(
           id = paste0("card", num), # card's ID
           type = if_else(is.even(num), "even", "odd")

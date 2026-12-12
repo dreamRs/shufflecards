@@ -9,9 +9,12 @@ remove_card(shuffleId, cardId, session = shiny::getDefaultReactiveDomain())
 \arguments{
 \item{shuffleId}{The id of the shuffle container.}
 
-\item{cardId}{The id of the card to remove.}
+\item{cardId}{The id(s) of the card(s) to remove.}
 
 \item{session}{The \code{session} object passed to function given to shinyServer.}
+}
+\value{
+No value, a message is sent to the browser.
 }
 \description{
 Use in a \strong{Shiny} app to remove a card from layout.

@@ -1,20 +1,25 @@
 # shufflecards <img src="man/figures/shufflecards.png" width=200 align="right" />
 
-> Filter and sort grid layouts in Shiny application and Markdown document with [Shuffle.js](https://github.com/Vestride/Shuffle).
+> Filter and sort grid layouts in Shiny application and Markdown document with [Shuffle.js](https://shuffle.js.org/).
 
 
-[![Travis-CI Build Status](https://travis-ci.org/dreamRs/shufflecards.svg?branch=master)](https://travis-ci.org/dreamRs/shufflecards)
-[![Lifecycle: maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://www.tidyverse.org/lifecycle/#maturing)
-[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![R-CMD-check](https://github.com/dreamRs/shufflecards/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dreamRs/shufflecards/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 
 
-![](man/figures/shufflecards.gif)
+![](https://raw.githubusercontent.com/dreamRs/shufflecards/master/man/figures/shufflecards.gif)
 
 
 
 ## Installation
 
-You can install `shufflecards` from GitHub:
+Install the released version from CRAN:
+
+```r
+install.packages("shufflecards")
+```
+
+Or the development version from GitHub:
 
 ```r
 remotes::install_github("dreamRs/shufflecards")
@@ -25,7 +30,13 @@ remotes::install_github("dreamRs/shufflecards")
 
 **Markdown:** use `shuffle_widget` to create a grid of elements, arrange the grid with buttons and filter with `crosstalk` inputs.
 
-**Shiny:** use `shuffle_container` to create a grid of elements in UI, use classic Shiny inputs and server-side logic to arrange & filter the grid.
+**Shiny:** use `shuffle_container` to create a grid of elements in UI, use classic Shiny inputs and server-side logic to arrange & filter the grid:
+
+* `arrange_cards()` / `randomize_cards()` to sort cards (with one or several keys),
+* `filter_cards_groups()`, `filter_cards()` and `filter_cards_reset()` to filter cards,
+* `add_card()`, `remove_card()` and `update_card()` to modify the grid.
+
+Several grids can be used in the same application, and the grid state is available server-side with `input$<shuffleId>`.
 
 
 
@@ -49,12 +60,24 @@ shufflecards::play()
 
 With data from `gapminder` package and `ggplot2`:
 
-![](man/figures/shufflecards-gapminder.gif)
+![](https://raw.githubusercontent.com/dreamRs/shufflecards/master/man/figures/shufflecards-gapminder.gif)
 
 Run this example with :
 
 ```r
 run_example(example = "gapminder")
+```
+
+
+## Development
+
+JavaScript sources are in `srcjs/` and bundled with [esbuild](https://esbuild.github.io/) into `inst/shufflecards/shufflecards.js`:
+
+```sh
+cd srcjs
+npm install
+npm run build   # build JavaScript assets
+npm test        # browser tests (requires R and Chrome)
 ```
 
 

@@ -1,0 +1,19 @@
+{
+  "name": "shufflecards-js",
+  "private": true,
+  "version": "0.1.0",
+  "description": "JavaScript sources for the R package shufflecards",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node test/test-shiny.mjs && SC_BS=5 node test/test-shiny.mjs && node test/test-static.mjs"
+  },
+  "dependencies": {
+    "shufflejs": "7.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "1.48"
+  }
+}

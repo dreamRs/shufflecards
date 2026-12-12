@@ -32,6 +32,12 @@ a width between 1 and 12 in \code{\link{shuffle_card}}.}
 \item{width}{The width of the container, e.g. \code{'400px'},
 or \code{'100\%'}; see \code{\link[htmltools]{validateCssUnit}}.}
 }
+\value{
+A \code{shiny.tag.list} containing the grid and the element displayed when no card is visible.
+ In \strong{Shiny}, the grid is also an input: \code{input$<shuffleId>} is a list with
+ \code{visibleItems} (number of visible cards), \code{lastSort}, \code{lastFilter} and \code{items}
+ (one element per card with its \code{id} and whether it \code{isVisible}).
+}
 \description{
 Use this function inside the UI of a \strong{Shiny} application to define a Shuffle layout.
 }

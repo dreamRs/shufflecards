@@ -5,11 +5,13 @@
 #'
 #' @param shuffleId The id of the shuffle container.
 #' @param card A \code{\link{shuffle_card}} to add.
-#' @param where Where to add card : at the beginning or at the end. But careful
-#'  it can depends on the last arrangement made by the user ! (Check example)
+#' @param where Where to add card : at the beginning or at the end. If the grid
+#'  has been sorted (with \code{\link{arrange_cards}}), the last sort is re-applied
+#'  after the card is added.
 #' @param session The \code{session} object passed to function given to shinyServer.
 #'
-#' @importFrom htmltools doRenderTags tagAppendAttributes tags
+#' @return The ID of the card added (invisibly). If \code{card} has no ID, one is generated.
+#'
 #' @importFrom shiny insertUI getDefaultReactiveDomain
 #' @export
 #'
@@ -85,33 +87,23 @@
 #'   shinyApp(ui, server)
 #' }
 add_card <- function(shuffleId, card, where = c("after", "before"), session = shiny::getDefaultReactiveDomain()) {
+  check_id(shuffleId)
   where <- match.arg(where)
-  validate_card(card)
-  addingTag <- tags$div()
-  addingTag <- do.call(tagAppendAttributes, c(list(tag = addingTag), card$attribs))
-  if (is.null(addingTag$attribs$id)) {
-    cardId <- paste0(shuffleId, "-", sample.int(1e6, 1))
-    addingTag$attribs$id <- cardId
-  } else {
-    cardId <- addingTag$attribs$id
+  card <- validate_card(card, shuffleId)
+  cardId <- card$attribs$id
+  if (is.null(cardId)) {
+    cardId <- random_id(paste0(shuffleId, "-card"))
+    card$attribs$id <- cardId
   }
-  message <- list(
-    type = "add",
-    element = doRenderTags(addingTag),
-    id = cardId
-  )
-  # session$sendInputMessage(shuffleId, message)
   insertUI(
     session = session,
-    # immediate = FALSE,
-    # selector = paste0("#", cardId),
-    # ui = tagList(card$children)
     immediate = TRUE,
     selector = paste0("#", shuffleId),
     ui = card,
     where = if (where == "after") "beforeEnd" else "afterBegin"
   )
-  session$sendInputMessage(shuffleId, message)
+  session$sendInputMessage(shuffleId, list(type = "add", id = cardId))
+  invisible(cardId)
 }
 
 
@@ -121,8 +113,10 @@ add_card <- function(shuffleId, card, where = c("after", "before"), session = sh
 #' @description Use in a \strong{Shiny} app to remove a card from layout.
 #'
 #' @param shuffleId The id of the shuffle container.
-#' @param cardId The id of the card to remove.
+#' @param cardId The id(s) of the card(s) to remove.
 #' @param session The \code{session} object passed to function given to shinyServer.
+#'
+#' @return No value, a message is sent to the browser.
 #'
 #' @export
 #'
@@ -183,10 +177,9 @@ add_card <- function(shuffleId, card, where = c("after", "before"), session = sh
 #'   shinyApp(ui, server)
 #' }
 remove_card <- function(shuffleId, cardId, session = shiny::getDefaultReactiveDomain()) {
+  check_id(shuffleId)
   session$sendInputMessage(shuffleId, list(
     type = "remove",
-    id = if (length(cardId) == 1) list(cardId) else cardId
+    id = I(as.character(cardId))
   ))
 }
-
-

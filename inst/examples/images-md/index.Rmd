@@ -29,9 +29,9 @@ Create a sortable grid of hex stickers (with hex stickers from RStudio available
 ```{r}
 rmd_group_buttons(
   shuffleId = "grid-packages", label = "Click to sort packages !",
-  arrange_button("Sort by name", "name", icon = icon("sort-alpha-asc")),
-  arrange_button("Sort by name (decreasing)", "name", desc = TRUE, icon = icon("sort-alpha-desc")),
-  arrange_button("Random!", "random", icon = icon("random"))
+  arrange_button("Sort by name", "name", icon = icon("arrow-down-a-z")),
+  arrange_button("Sort by name (decreasing)", "name", desc = TRUE, icon = icon("arrow-down-z-a")),
+  arrange_button("Random!", "random", icon = icon("shuffle"))
 )
 ```
 

@@ -14,8 +14,14 @@ playing_card(
 
 \item{value}{The value (e.g. \code{"9"} for a nine).}
 }
+\value{
+A \code{shiny.tag} object.
+}
 \description{
 Playing cards
+}
+\note{
+Cards are made with \href{http://jyaus.github.io/css-playing-cards/}{CSS Playing Cards} by Jeff Yaus.
 }
 \examples{
 if (interactive()) {
@@ -28,7 +34,7 @@ if (interactive()) {
       column(
         width = 3,
         "King of Heart",
-        playing_card("heart", "k")
+        playing_card("hearts", "k")
       ),
       column(
         width = 3,

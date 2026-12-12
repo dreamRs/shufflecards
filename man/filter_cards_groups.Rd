@@ -2,6 +2,7 @@
 % Please edit documentation in R/update.R
 \name{filter_cards_groups}
 \alias{filter_cards_groups}
+\alias{filter_cards_reset}
 \title{Filter a Shuffle grid layout by groups}
 \usage{
 filter_cards_groups(
@@ -9,13 +10,21 @@ filter_cards_groups(
   groups,
   session = shiny::getDefaultReactiveDomain()
 )
+
+filter_cards_reset(shuffleId, session = shiny::getDefaultReactiveDomain())
 }
 \arguments{
 \item{shuffleId}{The id of the shuffle container.}
 
-\item{groups}{Groups (defined in \code{shuffle_card}) you want to display.}
+\item{groups}{Groups (defined in \code{shuffle_card}) you want to display.
+Cards belonging to any of these groups are displayed (see argument \code{filter_mode}
+in \code{\link{shuffle_options}}). An empty vector hides all cards.
+Use \code{filter_cards_reset()} to show all cards.}
 
 \item{session}{The \code{session} object passed to function given to shinyServer.}
+}
+\value{
+No value, a message is sent to the browser.
 }
 \description{
 Use in a \strong{Shiny} app to filter cards.

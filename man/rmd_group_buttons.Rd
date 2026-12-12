@@ -13,9 +13,18 @@ rmd_group_buttons(shuffleId, ..., label = NULL)
 
 \item{label}{Optional label to display above buttons.}
 }
+\value{
+A \code{shiny.tag} object (a \code{div} containing the buttons).
+}
 \description{
 Group of buttons for \strong{RMarkdown} documents
 }
 \examples{
-# TODO
+rmd_group_buttons(
+  shuffleId = "grid",
+  label = "Sort cards:",
+  arrange_button("Sort by value", by = "value"),
+  arrange_button("Sort by value (decreasing)", by = "value", desc = TRUE),
+  arrange_button("Random!", by = "random")
+)
 }

@@ -9,6 +9,7 @@ update_card(
   cardId,
   ...,
   title = NULL,
+  groups = NULL,
   session = shiny::getDefaultReactiveDomain()
 )
 }
@@ -17,11 +18,17 @@ update_card(
 
 \item{cardId}{The id of the card to update}
 
-\item{...}{Attributes to update or set.}
+\item{...}{Attributes to update or set (named, of length one). If the grid has been sorted,
+the last sort is re-applied with the new values.}
 
 \item{title}{New title for the card.}
 
+\item{groups}{New groups for the card (character vector), the current filter is re-applied.}
+
 \item{session}{The \code{session} object passed to function given to shinyServer.}
+}
+\value{
+No value, a message is sent to the browser.
 }
 \description{
 Use in a \strong{Shiny} app to update data associated to a card.
@@ -103,7 +110,7 @@ if (interactive()) {
 
     # Arrange ----
     observeEvent(input$arrange, {
-      arrange_cards("grid", "myvalue", numeric = TRUE)
+      arrange_cards("grid", "myvalue")
     })
   }
 

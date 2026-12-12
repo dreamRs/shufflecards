@@ -15,8 +15,12 @@
 #' @param width The width of the container, e.g. \code{'400px'},
 #'  or \code{'100\%'}; see \code{\link[htmltools]{validateCssUnit}}.
 #'
-#' @export
+#' @return A \code{shiny.tag.list} containing the grid and the element displayed when no card is visible.
+#'  In \strong{Shiny}, the grid is also an input: \code{input$<shuffleId>} is a list with
+#'  \code{visibleItems} (number of visible cards), \code{lastSort}, \code{lastFilter} and \code{items}
+#'  (one element per card with its \code{id} and whether it \code{isVisible}).
 #'
+#' @export
 #'
 #' @importFrom htmltools tags tagList attachDependencies tagAppendAttributes validateCssUnit
 #' @importFrom jsonlite toJSON
@@ -70,44 +74,40 @@ shuffle_container <- function(shuffleId, ...,
                               no_card = NULL,
                               use_bs_grid = FALSE,
                               width = NULL) {
-  if (!(is.character(shuffleId) & length(shuffleId) == 1))
-    stop("'shuffleId' must be a character of length one.", call. = FALSE)
+  check_id(shuffleId)
   if (!inherits(options, "shuffle.options"))
-    stop("'options' must be generated with 'shuffle_options'", call. = FALSE)
-  args <- list(...)
-  nargs <- names(args)
-  if (is.null(nargs))
-    nargs <- rep_len("", length(args))
-  cards <- c(args[nzchar(nargs) == 0], card_list)
+    stop("'options' must be generated with 'shuffle_options()'", call. = FALSE)
+  dots <- split_dots(list(...))
+  cards <- c(dots$unnamed, card_list)
   cards <- validate_cards(cards, shuffleId)
-  args <- args[nzchar(nargs) > 0]
   shuffleTag <- tags$div(
     id = shuffleId,
     class = "shuffle-container",
-    # class = if (!isTRUE(use_bs_grid)) "shuffle-container",
-    # class = if (isTRUE(use_bs_grid)) "row",
+    class = if (isTRUE(use_bs_grid)) "row",
+    `data-shufflecards` = NA,
     style = if (!is.null(width))
       paste0("width: ", validateCssUnit(width), ";"),
     tagList(cards),
-    tags$div(class = paste("col-1@sm", paste0(shuffleId, "-sizer-element"))),
+    if (isTRUE(use_bs_grid)) {
+      tags$div(id = paste0(shuffleId, "-sizer"), class = "sc-sizer col-sm-1")
+    },
     tags$script(
       type = "application/json",
       `data-for` = shuffleId,
       `data-eval` = toJSON(options$eval),
-      toJSON(options$options, auto_unbox = TRUE, json_verbatim = TRUE)
+      json_script(options$options, auto_unbox = TRUE, json_verbatim = TRUE)
     )
   )
-  shuffleTag <- do.call(tagAppendAttributes, c(list(tag = shuffleTag), args))
-  if (isTRUE(use_bs_grid)) {
-    shuffleTag <- tags$div(
-      class = "row",
-      shuffleTag
-    )
-  }
+  if (length(dots$named) > 0)
+    shuffleTag <- do.call(tagAppendAttributes, c(list(tag = shuffleTag), dots$named))
   tagList(
     attachDependencies(shuffleTag, shuffle_dependencies()),
-    tags$div(no_card, id = paste0(shuffleId, "-nodata"), style = "display: none;", class = "shuffle-nodata"),
-    init_md(shuffleId)
+    tags$div(
+      no_card,
+      id = paste0(shuffleId, "-nodata"),
+      style = "display: none;",
+      class = "shuffle-nodata"
+    )
   )
 }
 
@@ -121,11 +121,13 @@ shuffle_container <- function(shuffleId, ...,
 #'  If function use \code{I()} to treat as literal JavaScript.
 #' @param speed Transition/animation speed (milliseconds).
 #' @param easing CSS easing function to use, for example: \code{'ease'} or \code{'cubic-bezier(0.680, -0.550, 0.265, 1.550)'}.
-#' @param ... Additional arguments, see \url{https://vestride.github.io/Shuffle/}
+#' @param filter_mode When filtering with several groups, \code{"any"} (default) shows cards
+#'  belonging to at least one of the groups, \code{"all"} shows cards belonging to all of them.
+#' @param ... Additional options (in snake case or camel case), see \url{https://shuffle.js.org/}.
 #'
 #' @export
 #'
-#' @importFrom stats setNames
+#' @return An object of class \code{shuffle.options}, to use in \code{\link{shuffle_container}} or \code{\link{shuffle_widget}}.
 #'
 #' @examples
 #' if (interactive()) {
@@ -176,19 +178,37 @@ shuffle_container <- function(shuffleId, ...,
 #'
 #'   shinyApp(ui, server)
 #' }
-shuffle_options <- function(is_centered = NULL, column_width = NULL, gutter_width = NULL, speed = NULL, easing = NULL, ...) {
+shuffle_options <- function(is_centered = NULL,
+                            column_width = NULL,
+                            gutter_width = NULL,
+                            speed = NULL,
+                            easing = NULL,
+                            filter_mode = NULL,
+                            ...) {
+  if (!is.null(filter_mode))
+    filter_mode <- match.arg(filter_mode, c("any", "all"))
   opts <- list(
     is_centered = is_centered,
     column_width = column_width,
     gutter_width = gutter_width,
     speed = speed,
-    easing = easing
+    easing = easing,
+    filter_mode = filter_mode
   )
   opts <- c(opts, list(...))
   names(opts) <- snake_to_camel(names(opts))
+  removed <- intersect(names(opts), c("delimeter", "throttle", "throttleTime"))
+  if (length(removed) > 0) {
+    warning(
+      "shuffle_options: option(s) ", paste(sQuote(removed, FALSE), collapse = ", "),
+      " no longer exist in Shuffle.js and will be ignored.",
+      call. = FALSE
+    )
+    opts <- opts[setdiff(names(opts), removed)]
+  }
   opts <- dropNulls(opts)
   res <- list(
-    options = lapply(setNames(opts, names(opts)), function(x) {
+    options = lapply(opts, function(x) {
       if (inherits(x, "AsIs")) {
         x <- as.character(x)
       }
@@ -206,7 +226,10 @@ shuffle_options <- function(is_centered = NULL, column_width = NULL, gutter_widt
 #' @description This function can be used in \strong{Shiny}
 #'  applications and \strong{RMarkdown} documents to define cards inside a Shuffle layout.
 #'
-#' @param ... UI elements to include within the card. Named elements can be used to arrange cards.
+#' @param ... UI elements to include within the card. Named elements are stored
+#'  as \code{data-*} attributes and can be used to sort (\code{\link{arrange_cards}})
+#'  or filter (\code{\link{filter_cards}}) cards. Numeric values are sorted numerically,
+#'  missing values are ignored (sorted last).
 #' @param groups Character vector of groups used to filtering.
 #' @param id Cards's id, can be useful to filter cards server-side.
 #' @param title Optional title, it will be wrapped in a H3 tag and can be updated from the server.
@@ -218,6 +241,8 @@ shuffle_options <- function(is_centered = NULL, column_width = NULL, gutter_widt
 #'  \code{'400px'}, or \code{'100\%'}; see \code{\link[htmltools]{validateCssUnit}}.
 #'  If \code{use_bs_grid} in \code{\link{shuffle_container}} is \code{TRUE},
 #'  use a width between 1 and 12, like in \code{\link[shiny]{column}}.
+#'
+#' @return A \code{shiny.tag} object (a \code{div}) of class \code{shufflecard.tag}.
 #'
 #' @export
 #'
@@ -313,47 +338,36 @@ shuffle_card <- function(...,
                          style = NULL,
                          width = NULL,
                          height = NULL) {
-  args <- list(...)
-  nargs <- names(args)
-  has_names <- nzchar(nargs)
-  if (length(has_names) > 0) {
-    args <- c(
-      args[!has_names],
-      make_data_attr(args[has_names])
-    )
-  }
+  dots <- split_dots(list(...))
+  args <- c(dots$unnamed, make_data_attr(dots$named))
   if (!is.null(title)) {
     title <- list(tags$h4(title, class = "sc-title"))
   }
-  if (isTRUE(closable)) {
-    closable <- list(tags$span(
-      class = "close hairline shufflecards-remove"
-    ))
-  } else {
-    closable <- NULL
+  closable <- isTRUE(closable)
+  close_btn <- if (closable) {
+    list(tags$button(type = "button", class = "sc-remove", `aria-label` = "Remove"))
   }
   bs_cols <- NULL
   if (!is.null(width)) {
-    if (is.numeric(width) && width <= 12) {
+    if (is.numeric(width) && width >= 1 && width <= 12) {
       bs_cols <- paste0("col-sm-", width)
       width <- NULL
     } else {
-      bs_cols <- NULL
       width <- paste0("width: ", validateCssUnit(width), ";")
     }
   }
-  tag_el <- tag("div", c(closable, title, args))
+  tag_el <- tag("div", c(close_btn, title, args))
   tag_attributes <- dropNulls(list(
     id = id,
     class = class,
     class = "element-item",
-    class = if (!is.null(bs_cols)) bs_cols,
-    class = if(isTRUE(border)) "sc-border",
+    class = bs_cols,
+    class = if (isTRUE(border)) "sc-border",
+    class = if (closable && is.null(title)) "sc-closable",
     style = style,
-    style = if (!is.null(width)) width,
+    style = width,
     style = if (!is.null(height)) paste0("height: ", validateCssUnit(height), ";"),
     style = if (is.null(bs_cols)) "margin: 5px;",
-    style = if(!is.null(closable) & is.null(title)) "padding-top: 30px;",
     `data-groups` = toJSON(as.character(groups))
   ))
   tag_el <- do.call(tagAppendAttributes, c(list(tag = tag_el), tag_attributes))
@@ -363,24 +377,30 @@ shuffle_card <- function(...,
 
 
 #' @importFrom jsonlite toJSON
-#' @importFrom stats setNames
 make_data_attr <- function(attrs) {
+  if (length(attrs) < 1)
+    return(list(`data-sc-isnum` = "[]"))
   if (any(grepl(pattern = "[^[:alnum:]\\-_]", x = names(attrs)))) {
     warning("shuffle_card: You should avoid special characters in named arguments", call. = FALSE)
   }
   attrs <- lapply(
-    X = setNames(attrs, names(attrs)),
+    X = attrs,
     FUN = function(x) {
       if (length(x) > 1) {
         warning("shuffle_card: Named elements in '...' must be of length one, keeping first one", call. = FALSE)
         x <- x[1]
       }
+      if (length(x) < 1 || is.na(x))
+        return(NULL)
+      if (is.factor(x))
+        x <- as.character(x)
       x
     }
   )
+  attrs <- dropNulls(attrs)
   is_num <- vapply(attrs, is.numeric, logical(1))
+  isnum_attr <- as.character(toJSON(as.character(names(attrs)[is_num])))
   names(attrs) <- paste0("data-", names(attrs))
-  attrs[["data-sc-isnum"]] <- jsonlite::toJSON(x = names(is_num)[is_num])
+  attrs[["data-sc-isnum"]] <- isnum_attr
   attrs
 }
-

@@ -18,7 +18,10 @@ shuffle_card(
 )
 }
 \arguments{
-\item{...}{UI elements to include within the card. Named elements can be used to arrange cards.}
+\item{...}{UI elements to include within the card. Named elements are stored
+as \code{data-*} attributes and can be used to sort (\code{\link{arrange_cards}})
+or filter (\code{\link{filter_cards}}) cards. Numeric values are sorted numerically,
+missing values are ignored (sorted last).}
 
 \item{groups}{Character vector of groups used to filtering.}
 
@@ -38,6 +41,9 @@ shuffle_card(
 \code{'400px'}, or \code{'100\%'}; see \code{\link[htmltools]{validateCssUnit}}.
 If \code{use_bs_grid} in \code{\link{shuffle_container}} is \code{TRUE},
 use a width between 1 and 12, like in \code{\link[shiny]{column}}.}
+}
+\value{
+A \code{shiny.tag} object (a \code{div}) of class \code{shufflecard.tag}.
 }
 \description{
 This function can be used in \strong{Shiny}

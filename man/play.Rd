@@ -6,6 +6,9 @@
 \usage{
 play()
 }
+\value{
+A Shiny app object.
+}
 \description{
 Demo for playing cards
 }

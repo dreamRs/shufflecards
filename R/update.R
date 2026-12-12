@@ -4,9 +4,13 @@
 #' @description Use in a \strong{Shiny} app to sort cards.
 #'
 #' @param shuffleId The id of the shuffle container.
-#' @param by Key(s) defined in \code{shuffle_card} to sort elements.
+#' @param by Key(s) defined in \code{shuffle_card} to sort elements. If several keys
+#'  are provided, ties on the first one are sorted using the next ones.
+#'  Use \code{"id"} to sort by the cards' ID.
 #' @param desc Logical, set to \code{TRUE} to sort in decreasing order.
 #' @param session The \code{session} object passed to function given to shinyServer.
+#'
+#' @return No value, a message is sent to the browser.
 #'
 #' @export
 #'
@@ -102,13 +106,17 @@
 #'   shinyApp(ui, server)
 #' }
 arrange_cards <- function(shuffleId, by, desc = FALSE, session = shiny::getDefaultReactiveDomain()) {
-  message <- list(type = "sort", sortBy = by, decreasing = desc, random = FALSE)
+  check_id(shuffleId)
+  if (!is.character(by) || length(by) < 1)
+    stop("'by' must be a character vector.", call. = FALSE)
+  message <- list(type = "sort", sortBy = I(by), decreasing = isTRUE(desc), random = FALSE)
   session$sendInputMessage(shuffleId, message)
 }
 
 #' @export
 #' @rdname arrange-cards
 randomize_cards <- function(shuffleId, session = shiny::getDefaultReactiveDomain()) {
+  check_id(shuffleId)
   message <- list(type = "sort", random = TRUE)
   session$sendInputMessage(shuffleId, message)
 }
@@ -120,7 +128,12 @@ randomize_cards <- function(shuffleId, session = shiny::getDefaultReactiveDomain
 #'
 #' @param shuffleId The id of the shuffle container.
 #' @param groups Groups (defined in \code{shuffle_card}) you want to display.
+#'  Cards belonging to any of these groups are displayed (see argument \code{filter_mode}
+#'  in \code{\link{shuffle_options}}). An empty vector hides all cards.
+#'  Use \code{filter_cards_reset()} to show all cards.
 #' @param session The \code{session} object passed to function given to shinyServer.
+#'
+#' @return No value, a message is sent to the browser.
 #'
 #' @export
 #'
@@ -197,10 +210,18 @@ randomize_cards <- function(shuffleId, session = shiny::getDefaultReactiveDomain
 #' }
 #'
 filter_cards_groups <- function(shuffleId, groups, session = shiny::getDefaultReactiveDomain()) {
-  if (length(groups) == 0)
-    groups <- as.character(sample.int(1e6, 1))
-  message <- list(type = "filter-groups", groups = groups)
+  check_id(shuffleId)
+  groups <- as.character(groups)
+  message <- list(type = "filter-groups", groups = I(groups))
   session$sendInputMessage(shuffleId, message)
+}
+
+
+#' @export
+#' @rdname filter_cards_groups
+filter_cards_reset <- function(shuffleId, session = shiny::getDefaultReactiveDomain()) {
+  check_id(shuffleId)
+  session$sendInputMessage(shuffleId, list(type = "filter-all"))
 }
 
 
@@ -222,6 +243,8 @@ filter_cards_groups <- function(shuffleId, groups, session = shiny::getDefaultRe
 #'
 #'   - \strong{character vector:} containing cards key to display
 #' @param session The \code{session} object passed to function given to shinyServer.
+#'
+#' @return No value, a message is sent to the browser.
 #'
 #' @export
 #'
@@ -295,7 +318,7 @@ filter_cards_groups <- function(shuffleId, groups, session = shiny::getDefaultRe
 #'       }
 #'
 #'       # Create a df to filters values
-#'       data_frame(num = 1:12) %>%
+#'       data.frame(num = 1:12) %>%
 #'         mutate(
 #'           id = paste0("card", num), # card's ID
 #'           type = if_else(is.even(num), "even", "odd")
@@ -318,30 +341,34 @@ filter_cards_groups <- function(shuffleId, groups, session = shiny::getDefaultRe
 #'   shinyApp(ui, server)
 #' }
 filter_cards <- function(shuffleId, by, filters, session = shiny::getDefaultReactiveDomain()) {
-  stopifnot(is.character(by) & length(by) == 1)
+  check_id(shuffleId)
+  if (!(is.character(by) && length(by) == 1))
+    stop("'by' must be a character of length one.", call. = FALSE)
   if (is.data.frame(filters)) {
     if (ncol(filters) > 1) {
       filters <- setNames(as.list(filters[[2]]), filters[[1]])
     } else {
       filters <- setNames(as.list(rep_len(TRUE, length(filters[[1]]))), filters[[1]])
     }
+  } else if (is.logical(filters) && !is.null(names(filters))) {
+    filters <- as.list(filters)
   } else if (is.atomic(filters)) {
     filters <- as.character(filters)
     filters <- setNames(as.list(rep_len(TRUE, length(filters))), filters)
   } else {
     filters <- as.list(filters)
-    if (!all(nzchar(names(filters)))) {
-      stop("'filters' must be named !", call. = FALSE)
-    }
+  }
+  if (length(filters) > 0 && (is.null(names(filters)) || !all(nzchar(names(filters))))) {
+    stop("'filters' must be named!", call. = FALSE)
   }
   filters <- lapply(
-    X = setNames(filters, names(filters)),
+    X = filters,
     FUN = function(x) {
       if (length(x) > 1) {
         warning("'filters' elements must be of length one, keeping first one", call. = FALSE)
         x <- x[1]
       }
-      if (is.na(x)) {
+      if (length(x) < 1 || is.na(x)) {
         warning("'filters' doesn't support missing values, treating as FALSE", call. = FALSE)
         x <- FALSE
       }
@@ -351,6 +378,8 @@ filter_cards <- function(shuffleId, by, filters, session = shiny::getDefaultReac
       x
     }
   )
+  if (length(filters) < 1)
+    filters <- setNames(list(), character(0))
   if (by != "id") {
     by <- paste("data", by, sep = "-")
   }
@@ -369,9 +398,12 @@ filter_cards <- function(shuffleId, by, filters, session = shiny::getDefaultReac
 #'
 #' @note Can be useful when grid layout haven't been initialized correctly.
 #'
+#' @return No value, a message is sent to the browser.
+#'
 #' @export
 #'
 update_shuffle <- function(shuffleId, session = shiny::getDefaultReactiveDomain()) {
+  check_id(shuffleId)
   session$sendInputMessage(shuffleId, list(type = "update"))
 }
 
@@ -385,9 +417,13 @@ update_shuffle <- function(shuffleId, session = shiny::getDefaultReactiveDomain(
 #'
 #' @param shuffleId The id of the shuffle container.
 #' @param cardId The id of the card to update
-#' @param ... Attributes to update or set.
+#' @param ... Attributes to update or set (named, of length one). If the grid has been sorted,
+#'  the last sort is re-applied with the new values.
 #' @param title New title for the card.
+#' @param groups New groups for the card (character vector), the current filter is re-applied.
 #' @param session The \code{session} object passed to function given to shinyServer.
+#'
+#' @return No value, a message is sent to the browser.
 #'
 #' @export
 #'
@@ -468,31 +504,40 @@ update_shuffle <- function(shuffleId, session = shiny::getDefaultReactiveDomain(
 #'
 #'     # Arrange ----
 #'     observeEvent(input$arrange, {
-#'       arrange_cards("grid", "myvalue", numeric = TRUE)
+#'       arrange_cards("grid", "myvalue")
 #'     })
 #'   }
 #'
 #'   shinyApp(ui, server)
 #' }
-update_card <- function(shuffleId, cardId, ..., title = NULL, session = shiny::getDefaultReactiveDomain()) {
+update_card <- function(shuffleId,
+                        cardId,
+                        ...,
+                        title = NULL,
+                        groups = NULL,
+                        session = shiny::getDefaultReactiveDomain()) {
+  check_id(shuffleId)
+  check_id(cardId, "cardId")
   args <- list(...)
   if (length(args) > 0) {
     nargs <- names(args)
-    if (is.null(nargs))
+    if (is.null(nargs) || !all(nzchar(nargs)))
       stop("All arguments in '...' must be named.", call. = FALSE)
-    has_names <- nzchar(nargs)
-    if (!all(has_names))
-      stop("All arguments in '...' must be named.", call. = FALSE)
-    names(args) <- paste0("data-", names(args))
+    args <- lapply(args, function(x) {
+      if (length(x) != 1)
+        stop("Arguments in '...' must be of length one.", call. = FALSE)
+      if (is.factor(x)) x <- as.character(x)
+      x
+    })
   } else {
     args <- NULL
   }
-  message <- list(type = "update-card", id = cardId, args = args, title = title)
+  message <- list(
+    type = "update-card",
+    id = cardId,
+    args = args,
+    title = title,
+    groups = if (!is.null(groups)) I(as.character(groups))
+  )
   session$sendInputMessage(shuffleId, dropNulls(message))
 }
-
-
-
-
-
-

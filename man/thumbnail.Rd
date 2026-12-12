@@ -2,7 +2,7 @@
 % Please edit documentation in R/thumbnail.R
 \name{thumbnail}
 \alias{thumbnail}
-\title{Bootstrap thumbnail}
+\title{Thumbnail}
 \usage{
 thumbnail(title, media, content, href = NULL, height = NULL)
 }
@@ -17,13 +17,17 @@ thumbnail(title, media, content, href = NULL, height = NULL)
 
 \item{height}{Height of the thumbnail.}
 }
+\value{
+A \code{shiny.tag} object.
+}
 \description{
-Bootstrap thumbnail
+A simple thumbnail (image, title and description) to use in a \code{\link{shuffle_card}}.
 }
 \examples{
-if (interactive()) {
-
-
-
-}
+thumbnail(
+  title = "R logo",
+  media = htmltools::tags$img(src = "https://www.r-project.org/logo/Rlogo.svg"),
+  content = "The R logo.",
+  href = "https://www.r-project.org/"
+)
 }

@@ -1,7 +1,10 @@
 
 #' Run examples of use of 'shufflecards'
 #'
-#' @param example Name of the example, between : \code{"gapminder"}, \code{"bs-grid"}, \code{"grid-plot"}.
+#' @param example Name of the example, between : \code{"gapminder"}, \code{"bs-grid"},
+#'  \code{"grid-plot"}, \code{"filter-sort"}.
+#'
+#' @return No value, launch a Shiny application.
 #'
 #' @export
 #'

@@ -37,9 +37,9 @@ ui <- fluidPage(
   fluidRow(
     column(
       width = 6,
-      actionButton(inputId = "sortLifeExp", label = "Sort by life expectancy", icon = icon("sort-numeric-asc")),
-      actionButton(inputId = "sortLifeExpDesc", label = "Sort by expectancy (decreasing)", icon = icon("sort-numeric-desc")),
-      actionButton(inputId = "sortCountry", label = "Sort by country", icon = icon("sort-alpha-asc"))
+      actionButton(inputId = "sortLifeExp", label = "Sort by life expectancy", icon = icon("arrow-down-1-9")),
+      actionButton(inputId = "sortLifeExpDesc", label = "Sort by expectancy (decreasing)", icon = icon("arrow-down-9-1")),
+      actionButton(inputId = "sortCountry", label = "Sort by country", icon = icon("arrow-down-a-z"))
     ),
     column(
       width = 6,

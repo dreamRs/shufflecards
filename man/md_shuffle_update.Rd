@@ -12,6 +12,14 @@ md_shuffle_update(shuffleId, selector)
 \item{selector}{Selector to trigger update, typically a button,
 you can use \href{https://selectorgadget.com/}{SelectorGadget} to find the proper selector.}
 }
+\value{
+A \code{shiny.tag} object (a \code{script}).
+}
 \description{
-Use this if you have Shuffle layout in hidden tab panels in a markdown document.
+Force the layout of a grid to be re-computed when an element is clicked.
+ Since \code{shufflecards} 0.1.0 grids are automatically updated when their size
+ change (e.g. in hidden tab panels), so this function should rarely be needed.
+}
+\examples{
+md_shuffle_update("grid", "#tab-with-grid")
 }

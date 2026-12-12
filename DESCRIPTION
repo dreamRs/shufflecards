@@ -1,29 +1,37 @@
 Package: shufflecards
 Title: Filter and Sort Grid Layouts in 'Shiny' and 'Markdown'
-Version: 0.0.4
+Version: 0.1.0
 Authors@R: c(person("Fanny", "Meyer", email = "fanny.meyer@dreamrs.fr", role = c("aut")),
   person("Victor", "Perrier", email = "victor.perrier@dreamrs.fr", role = c("aut", "cre")),
-  person("Glen", "Cheney", role = "cph", comment = "shufflejs library"),
-  person("Jeff ", "Yaus", role = "cph", comment = "CSS Playing Cards"))
-Description: Create a sortable and filterable grid of elements in 'shiny' application and 'markdown' document with Javascript library 'shufflejs'.
-License: GPL-3 | file LICENSE
+  person("Glen", "Cheney", role = "cph", comment = "Shuffle.js library"),
+  person("Jeff", "Yaus", role = "cph", comment = "CSS Playing Cards"))
+Description: Create a sortable and filterable grid of elements in 'shiny'
+    applications and 'rmarkdown' documents with the 'JavaScript' library
+    'Shuffle.js' <https://shuffle.js.org/>. Grids can be arranged and filtered
+    from the server in 'shiny', or with buttons and 'crosstalk' inputs in
+    static documents.
+License: GPL-3
 Encoding: UTF-8
-LazyData: true
-Imports: 
-    htmltools,
-    jsonlite,
-    shiny,
-    rmarkdown,
-    htmlwidgets,
+Depends:
+    R (>= 3.5.0)
+Imports:
     crosstalk,
-    ggiraph
-Suggests: 
-    ggplot2,
+    htmltools (>= 0.5.2),
+    htmlwidgets (>= 1.5.0),
+    jsonlite,
+    shiny (>= 1.6.0),
+    stats
+Suggests:
     dplyr,
     gapminder,
-    testthat,
-    knitr
-RoxygenNote: 7.0.1
+    ggiraph,
+    ggplot2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
 URL: https://github.com/dreamRs/shufflecards
 BugReports: https://github.com/dreamRs/shufflecards/issues
 VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = FALSE)
+RoxygenNote: 7.3.1

@@ -3,3 +3,5 @@
 .Rproj.user
 *.Rproj
 inst/doc
+srcjs/node_modules
+.claude_tmp

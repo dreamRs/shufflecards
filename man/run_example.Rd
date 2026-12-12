@@ -7,7 +7,11 @@
 run_example(example = c("gapminder", "bs-grid", "grid-plot", "filter-sort"))
 }
 \arguments{
-\item{example}{Name of the example, between : \code{"gapminder"}, \code{"bs-grid"}, \code{"grid-plot"}.}
+\item{example}{Name of the example, between : \code{"gapminder"}, \code{"bs-grid"},
+\code{"grid-plot"}, \code{"filter-sort"}.}
+}
+\value{
+No value, launch a Shiny application.
 }
 \description{
 Run examples of use of 'shufflecards'

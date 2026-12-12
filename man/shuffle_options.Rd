@@ -10,6 +10,7 @@ shuffle_options(
   gutter_width = NULL,
   speed = NULL,
   easing = NULL,
+  filter_mode = NULL,
   ...
 )
 }
@@ -26,7 +27,13 @@ If function use \code{I()} to treat as literal JavaScript.}
 
 \item{easing}{CSS easing function to use, for example: \code{'ease'} or \code{'cubic-bezier(0.680, -0.550, 0.265, 1.550)'}.}
 
-\item{...}{Additional arguments, see \url{https://vestride.github.io/Shuffle/}}
+\item{filter_mode}{When filtering with several groups, \code{"any"} (default) shows cards
+belonging to at least one of the groups, \code{"all"} shows cards belonging to all of them.}
+
+\item{...}{Additional options (in snake case or camel case), see \url{https://shuffle.js.org/}.}
+}
+\value{
+An object of class \code{shuffle.options}, to use in \code{\link{shuffle_container}} or \code{\link{shuffle_widget}}.
 }
 \description{
 Options for Shuffle

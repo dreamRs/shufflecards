@@ -16,10 +16,14 @@ add_card(
 
 \item{card}{A \code{\link{shuffle_card}} to add.}
 
-\item{where}{Where to add card : at the beginning or at the end. But careful
-it can depends on the last arrangement made by the user ! (Check example)}
+\item{where}{Where to add card : at the beginning or at the end. If the grid
+has been sorted (with \code{\link{arrange_cards}}), the last sort is re-applied
+after the card is added.}
 
 \item{session}{The \code{session} object passed to function given to shinyServer.}
+}
+\value{
+The ID of the card added (invisibly). If \code{card} has no ID, one is generated.
 }
 \description{
 Use in a \strong{Shiny} app to add card(s) to an existing Shuffle grid.

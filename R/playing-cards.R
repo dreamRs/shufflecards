@@ -4,6 +4,10 @@
 #' @param suit The name of the suit (e.g. \code{"hearts"}).
 #' @param value The value (e.g. \code{"9"} for a nine).
 #'
+#' @return A \code{shiny.tag} object.
+#'
+#' @note Cards are made with \href{http://jyaus.github.io/css-playing-cards/}{CSS Playing Cards} by Jeff Yaus.
+#'
 #' @export
 #'
 #' @importFrom htmltools tags
@@ -19,7 +23,7 @@
 #'       column(
 #'         width = 3,
 #'         "King of Heart",
-#'         playing_card("heart", "k")
+#'         playing_card("hearts", "k")
 #'       ),
 #'       column(
 #'         width = 3,
@@ -49,7 +53,7 @@ playing_card <- function(suit = c("hearts", "spades", "diamonds", "clubs"),
   suit <- match.arg(as.character(suit), c("hearts", "spades", "diamonds", "clubs"))
   value <- match.arg(as.character(value), c("a", 2:10, "j", "q", "k"))
   tags$div(
-    class = sprintf("card card-%s card-%s", suit, value),
+    class = sprintf("sc-pcard sc-pcard-%s sc-pcard-%s", suit, value),
     tags$span(),
     playing_cards_dependencies()
   )
@@ -57,6 +61,8 @@ playing_card <- function(suit = c("hearts", "spades", "diamonds", "clubs"),
 
 
 #' Demo for playing cards
+#'
+#' @return A Shiny app object.
 #'
 #' @export
 #' @importFrom shiny shinyAppFile

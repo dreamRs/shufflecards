@@ -11,6 +11,9 @@ update_shuffle(shuffleId, session = shiny::getDefaultReactiveDomain())
 
 \item{session}{The \code{session} object passed to function given to shinyServer.}
 }
+\value{
+No value, a message is sent to the browser.
+}
 \description{
 Use in a \strong{Shiny} app to update cards layout.
 }

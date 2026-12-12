@@ -18,11 +18,16 @@ randomize_cards(shuffleId, session = shiny::getDefaultReactiveDomain())
 \arguments{
 \item{shuffleId}{The id of the shuffle container.}
 
-\item{by}{Key(s) defined in \code{shuffle_card} to sort elements.}
+\item{by}{Key(s) defined in \code{shuffle_card} to sort elements. If several keys
+are provided, ties on the first one are sorted using the next ones.
+Use \code{"id"} to sort by the cards' ID.}
 
 \item{desc}{Logical, set to \code{TRUE} to sort in decreasing order.}
 
 \item{session}{The \code{session} object passed to function given to shinyServer.}
+}
+\value{
+No value, a message is sent to the browser.
 }
 \description{
 Use in a \strong{Shiny} app to sort cards.

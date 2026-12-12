@@ -6,7 +6,7 @@
   http://jyaus.github.io/css-playing-cards/
 */
 
-.card {
+.sc-pcard {
   -moz-box-sizing: border-box;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
@@ -25,15 +25,15 @@
   border-radius: 0.3em;
   box-shadow: 0.07em 0.07em 0.07em 0.07em rgba(20, 20, 20, 0.4);
 }
-.card:before,
-.card:after {
+.sc-pcard:before,
+.sc-pcard:after {
   display: block;
   text-align: center;
   width: .8em;
   padding: .1em .2em 0 .1em;
   line-height: 1em;
 }
-.card span {
+.sc-pcard span {
   display: block;
   position: absolute;
   top: 0;
@@ -42,12 +42,12 @@
   right: .4em;
   text-align: center;
 }
-.card span:before {
+.sc-pcard span:before {
   display: block;
   font-size: 1.6em;
   margin: .2em auto;
 }
-.card span:after {
+.sc-pcard span:after {
   position: absolute;
   top: 0;
   left: .5em;
@@ -55,15 +55,15 @@
   width: 1em;
   font-size: 1.6em;
 }
-.card.card-facedown {
+.sc-pcard.sc-pcard-facedown {
   background-color: #cccc99;
 }
-.card.card-facedown:before,
-.card.card-facedown:after,
-.card.card-facedown > span:before {
+.sc-pcard.sc-pcard-facedown:before,
+.sc-pcard.sc-pcard-facedown:after,
+.sc-pcard.sc-pcard-facedown > span:before {
   opacity: 0;
 }
-.card.card-facedown span:after {
+.sc-pcard.sc-pcard-facedown span:after {
   display: block;
   top: .5em;
   bottom: .5em;
@@ -79,10 +79,10 @@
   content: "\2748  ";
   border: 0.15em dashed #b1885f;
 }
-.card.card-facedown p {
+.sc-pcard.sc-pcard-facedown p {
   display: none;
 }
-.card p {
+.sc-pcard p {
   color: #f6f6f6;
   position: absolute;
   top: 0;
@@ -93,273 +93,273 @@
   overflow: hidden;
 }
 /* suit colors */
-.card-hearts {
+.sc-pcard-hearts {
   color: #cc0000;
 }
-.card-diamonds {
+.sc-pcard-diamonds {
   color: #cc0000;
 }
-.card-clubs {
+.sc-pcard-clubs {
   color: #000000;
 }
-.card-spades {
+.sc-pcard-spades {
   color: #000000;
 }
 /* upper left - card value */
-.card-k:before {
+.sc-pcard-k:before {
   content: "K";
 }
-.card-q:before {
+.sc-pcard-q:before {
   content: "Q";
 }
-.card-j:before {
+.sc-pcard-j:before {
   content: "J";
 }
-.card-10:before {
+.sc-pcard-10:before {
   content: "10";
 }
-.card-9:before {
+.sc-pcard-9:before {
   content: "9";
 }
-.card-8:before {
+.sc-pcard-8:before {
   content: "8";
 }
-.card-7:before {
+.sc-pcard-7:before {
   content: "7";
 }
-.card-6:before {
+.sc-pcard-6:before {
   content: "6";
 }
-.card-5:before {
+.sc-pcard-5:before {
   content: "5";
 }
-.card-4:before {
+.sc-pcard-4:before {
   content: "4";
 }
-.card-3:before {
+.sc-pcard-3:before {
   content: "3";
 }
-.card-2:before {
+.sc-pcard-2:before {
   content: "2";
 }
-.card-a:before {
+.sc-pcard-a:before {
   content: "A";
 }
 /* upper left - suit icon */
-.card-hearts:after {
+.sc-pcard-hearts:after {
   content: "\2665  ";
 }
-.card-diamonds:after {
+.sc-pcard-diamonds:after {
   content: "\2666  ";
 }
-.card-clubs:after {
+.sc-pcard-clubs:after {
   content: "\2663  ";
 }
-.card-spades:after {
+.sc-pcard-spades:after {
   content: "\2660  ";
 }
 /* center - font sizes and layout */
-.card-k span:before,
-.card-q span:before,
-.card-j span:before {
+.sc-pcard-k span:before,
+.sc-pcard-q span:before,
+.sc-pcard-j span:before {
   font-size: 3em;
   line-height: 2em;
 }
-.card-a span:before {
+.sc-pcard-a span:before {
   font-size: 4em;
   line-height: 1.5em;
 }
-.card-joker span:before,
-.card-joker-alt span:before {
+.sc-pcard-joker span:before,
+.sc-pcard-joker-alt span:before {
   font-size: 4.6em;
 }
-.card-10 span:before,
-.card-9 span:before,
-.card-8 span:before {
+.sc-pcard-10 span:before,
+.sc-pcard-9 span:before,
+.sc-pcard-8 span:before {
   margin-top: .1em;
   line-height: 1em;
 }
-.card-5 span:before,
-.card-4 span:before,
-.card-2 span:before {
+.sc-pcard-5 span:before,
+.sc-pcard-4 span:before,
+.sc-pcard-2 span:before {
   margin-top: -0.5em;
   line-height: 2.6em;
 }
-.card-3 span:before,
-.card-2 span:before {
+.sc-pcard-3 span:before,
+.sc-pcard-2 span:before {
   width: 60%;
 }
-.card-a span:before {
+.sc-pcard-a span:before {
   margin-top: 0;
 }
-.card-joker span,
-.card-joker-alt span,
-.card-facedown span {
+.sc-pcard-joker span,
+.sc-pcard-joker-alt span,
+.sc-pcard-facedown span {
   left: 0;
   right: 0;
 }
-.card-10 span:after {
+.sc-pcard-10 span:after {
   line-height: 2.05em;
 }
-.card-9 span:after,
-.card-5 span:after {
+.sc-pcard-9 span:after,
+.sc-pcard-5 span:after {
   line-height: 4em;
 }
-.card-7 span:after {
+.sc-pcard-7 span:after {
   line-height: 2.7em;
 }
-.card-diamonds {
+.sc-pcard-diamonds {
   word-spacing: 0.4em;
 }
 /* center - suit icons */
-.card-k span:before {
+.sc-pcard-k span:before {
   content: "\265A  ";
 }
-.card-q span:before {
+.sc-pcard-q span:before {
   content: "\265B  ";
 }
-.card-j span:before {
+.sc-pcard-j span:before {
   content: "\2658  ";
 }
-.card-10.card-hearts span:after {
+.sc-pcard-10.sc-pcard-hearts span:after {
   content: "\2665  \2665  ";
 }
-.card-9.card-hearts span:after {
+.sc-pcard-9.sc-pcard-hearts span:after {
   content: "\2665  ";
 }
-.card-10.card-hearts span:before,
-.card-9.card-hearts span:before,
-.card-8.card-hearts span:before {
+.sc-pcard-10.sc-pcard-hearts span:before,
+.sc-pcard-9.sc-pcard-hearts span:before,
+.sc-pcard-8.sc-pcard-hearts span:before {
   content: "\2665  \2665  \2665  \2665  \2665  \2665  \2665  \2665  ";
 }
-.card-7.card-hearts span:after {
+.sc-pcard-7.sc-pcard-hearts span:after {
   content: "\2665  ";
 }
-.card-7.card-hearts span:before,
-.card-6.card-hearts span:before {
+.sc-pcard-7.sc-pcard-hearts span:before,
+.sc-pcard-6.sc-pcard-hearts span:before {
   content: "\2665  \2665  \2665  \2665  \2665  \2665  ";
 }
-.card-5.card-hearts span:after {
+.sc-pcard-5.sc-pcard-hearts span:after {
   content: "\2665  ";
 }
-.card-5.card-hearts span:before,
-.card-4.card-hearts span:before {
+.sc-pcard-5.sc-pcard-hearts span:before,
+.sc-pcard-4.sc-pcard-hearts span:before {
   content: "\2665  \2665  \2665  \2665  ";
 }
-.card-3.card-hearts span:before {
+.sc-pcard-3.sc-pcard-hearts span:before {
   content: "\2665  \2665  \2665  ";
 }
-.card-2.card-hearts span:before {
+.sc-pcard-2.sc-pcard-hearts span:before {
   content: "\2665  \2665  ";
 }
-.card-a.card-hearts span:before {
+.sc-pcard-a.sc-pcard-hearts span:before {
   content: "\2665  ";
 }
-.card-10.card-diamonds span:after {
+.sc-pcard-10.sc-pcard-diamonds span:after {
   content: "\2666  \2666  ";
 }
-.card-9.card-diamonds span:after {
+.sc-pcard-9.sc-pcard-diamonds span:after {
   content: "\2666  ";
 }
-.card-10.card-diamonds span:before,
-.card-9.card-diamonds span:before,
-.card-8.card-diamonds span:before {
+.sc-pcard-10.sc-pcard-diamonds span:before,
+.sc-pcard-9.sc-pcard-diamonds span:before,
+.sc-pcard-8.sc-pcard-diamonds span:before {
   content: "\2666  \2666  \2666  \2666  \2666  \2666  \2666  \2666  ";
 }
-.card-7.card-diamonds span:after {
+.sc-pcard-7.sc-pcard-diamonds span:after {
   content: "\2666  ";
 }
-.card-7.card-diamonds span:before,
-.card-6.card-diamonds span:before {
+.sc-pcard-7.sc-pcard-diamonds span:before,
+.sc-pcard-6.sc-pcard-diamonds span:before {
   content: "\2666  \2666  \2666  \2666  \2666  \2666  ";
 }
-.card-5.card-diamonds span:after {
+.sc-pcard-5.sc-pcard-diamonds span:after {
   content: "\2666  ";
 }
-.card-5.card-diamonds span:before,
-.card-4.card-diamonds span:before {
+.sc-pcard-5.sc-pcard-diamonds span:before,
+.sc-pcard-4.sc-pcard-diamonds span:before {
   content: "\2666  \2666  \2666  \2666  ";
 }
-.card-3.card-diamonds span:before {
+.sc-pcard-3.sc-pcard-diamonds span:before {
   content: "\2666  \2666  \2666  ";
 }
-.card-2.card-diamonds span:before {
+.sc-pcard-2.sc-pcard-diamonds span:before {
   content: "\2666  \2666  ";
 }
-.card-a.card-diamonds span:before {
+.sc-pcard-a.sc-pcard-diamonds span:before {
   content: "\2666  ";
 }
-.card-10.card-clubs span:after {
+.sc-pcard-10.sc-pcard-clubs span:after {
   content: "\2663  \2663  ";
 }
-.card-9.card-clubs span:after {
+.sc-pcard-9.sc-pcard-clubs span:after {
   content: "\2663  ";
 }
-.card-10.card-clubs span:before,
-.card-9.card-clubs span:before,
-.card-8.card-clubs span:before {
+.sc-pcard-10.sc-pcard-clubs span:before,
+.sc-pcard-9.sc-pcard-clubs span:before,
+.sc-pcard-8.sc-pcard-clubs span:before {
   content: "\2663  \2663  \2663  \2663  \2663  \2663  \2663  \2663  ";
 }
-.card-7.card-clubs span:after {
+.sc-pcard-7.sc-pcard-clubs span:after {
   content: "\2663  ";
 }
-.card-7.card-clubs span:before,
-.card-6.card-clubs span:before {
+.sc-pcard-7.sc-pcard-clubs span:before,
+.sc-pcard-6.sc-pcard-clubs span:before {
   content: "\2663  \2663  \2663  \2663  \2663  \2663  ";
 }
-.card-5.card-clubs span:after {
+.sc-pcard-5.sc-pcard-clubs span:after {
   content: "\2663  ";
 }
-.card-5.card-clubs span:before,
-.card-4.card-clubs span:before {
+.sc-pcard-5.sc-pcard-clubs span:before,
+.sc-pcard-4.sc-pcard-clubs span:before {
   content: "\2663  \2663  \2663  \2663  ";
 }
-.card-3.card-clubs span:before {
+.sc-pcard-3.sc-pcard-clubs span:before {
   content: "\2663  \2663  \2663  ";
 }
-.card-2.card-clubs span:before {
+.sc-pcard-2.sc-pcard-clubs span:before {
   content: "\2663  \2663  ";
 }
-.card-a.card-clubs span:before {
+.sc-pcard-a.sc-pcard-clubs span:before {
   content: "\2663  ";
 }
-.card-10.card-spades span:after {
+.sc-pcard-10.sc-pcard-spades span:after {
   content: "\2660  \2660  ";
 }
-.card-9.card-spades span:after {
+.sc-pcard-9.sc-pcard-spades span:after {
   content: "\2660  ";
 }
-.card-10.card-spades span:before,
-.card-9.card-spades span:before,
-.card-8.card-spades span:before {
+.sc-pcard-10.sc-pcard-spades span:before,
+.sc-pcard-9.sc-pcard-spades span:before,
+.sc-pcard-8.sc-pcard-spades span:before {
   content: "\2660  \2660  \2660  \2660  \2660  \2660  \2660  \2660  ";
 }
-.card-7.card-spades span:after {
+.sc-pcard-7.sc-pcard-spades span:after {
   content: "\2660  ";
 }
-.card-7.card-spades span:before,
-.card-6.card-spades span:before {
+.sc-pcard-7.sc-pcard-spades span:before,
+.sc-pcard-6.sc-pcard-spades span:before {
   content: "\2660  \2660  \2660  \2660  \2660  \2660  ";
 }
-.card-5.card-spades span:after {
+.sc-pcard-5.sc-pcard-spades span:after {
   content: "\2660  ";
 }
-.card-5.card-spades span:before,
-.card-4.card-spades span:before {
+.sc-pcard-5.sc-pcard-spades span:before,
+.sc-pcard-4.sc-pcard-spades span:before {
   content: "\2660  \2660  \2660  \2660  ";
 }
-.card-3.card-spades span:before {
+.sc-pcard-3.sc-pcard-spades span:before {
   content: "\2660  \2660  \2660  ";
 }
-.card-2.card-spades span:before {
+.sc-pcard-2.sc-pcard-spades span:before {
   content: "\2660  \2660  ";
 }
-.card-a.card-spades span:before {
+.sc-pcard-a.sc-pcard-spades span:before {
   content: "\2660  ";
 }
 /* jokers */
-.card-joker:before,
-.card-joker-alt:before {
+.sc-pcard-joker:before,
+.sc-pcard-joker-alt:before {
   width: 100%;
   padding-left: 0;
   padding-right: 0;
@@ -368,18 +368,18 @@
   color: #000000;
   content: "Joker";
 }
-.card-joker:after,
-.card-joker-alt:after {
+.sc-pcard-joker:after,
+.sc-pcard-joker-alt:after {
   opacity: 0;
 }
-.card-joker > span:before,
-.card-joker-alt > span:before {
+.sc-pcard-joker > span:before,
+.sc-pcard-joker-alt > span:before {
   display: block;
   margin: -0.1em 0.4m 0 0;
   color: #000000;
   content: "\263A  ";
 }
-.card-joker-alt:before,
-.card-joker-alt span:before {
+.sc-pcard-joker-alt:before,
+.sc-pcard-joker-alt span:before {
   color: #cc0000;
 }

@@ -6,8 +6,10 @@
 #'
 #' @param ... List of \code{shuffle_card}s to include.
 #' @param card_list Alternative list of \code{shuffle_card}s to include.
-#' @param shared_data A `crosstalk` \code{\link[crosstalk]{SharedData}} object
+#' @param shared_data A \code{crosstalk} \code{\link[crosstalk]{SharedData}} object
 #'  where a row represent a \code{\link{shuffle_card}} and can be used for filter the grid.
+#'  Cards must have a \code{key} argument matching the keys of the \code{SharedData} object
+#'  (see example).
 #' @param options Options for Shuffle, see \code{\link{shuffle_options}}.
 #' @param no_card UI definition (or text) to display when all cards are filtered out.
 #' @param use_bs_grid Allow to use Bootstrap grid system, e.g. same
@@ -18,12 +20,53 @@
 #' @param shuffleId Use an explicit element ID for the widget.
 #'  Needed to associate the widget to \code{\link{rmd_group_buttons}}.
 #'
+#' @return An \code{htmlwidget} object.
 #'
-#' @importFrom htmlwidgets createWidget sizingPolicy
+#' @importFrom htmlwidgets createWidget sizingPolicy JS
 #' @importFrom htmltools renderTags
 #' @importFrom crosstalk is.SharedData crosstalkLibs
 #'
 #' @export
+#'
+#' @examples
+#' library(crosstalk)
+#'
+#' deck <- expand.grid(
+#'   suit = c("hearts", "spades", "diamonds", "clubs"),
+#'   value = c("a", 2:10, "j", "q", "k"),
+#'   stringsAsFactors = FALSE
+#' )
+#' deck$order <- rep(1:13, each = 4)
+#' deck$key <- paste(deck$suit, deck$value, sep = "_")
+#' shared_deck <- SharedData$new(deck, key = ~key)
+#'
+#' grid <- shuffle_widget(
+#'   shuffleId = "deck",
+#'   shared_data = shared_deck,
+#'   no_card = "No card to display!",
+#'   card_list = lapply(
+#'     X = seq_len(nrow(deck)),
+#'     FUN = function(i) {
+#'       shuffle_card(
+#'         key = deck$key[i], # to filter with crosstalk
+#'         order = deck$order[i], # to sort
+#'         playing_card(deck$suit[i], deck$value[i])
+#'       )
+#'     }
+#'   )
+#' )
+#'
+#' if (interactive()) {
+#'   htmltools::browsable(htmltools::tagList(
+#'     filter_checkbox("suit", "Suit:", shared_deck, ~suit, inline = TRUE),
+#'     rmd_group_buttons(
+#'       shuffleId = "deck",
+#'       arrange_button("Sort by value", "order"),
+#'       arrange_button("Random", "random")
+#'     ),
+#'     grid
+#'   ))
+#' }
 shuffle_widget <- function(...,
                            card_list = NULL,
                            shared_data = NULL,
@@ -35,53 +78,55 @@ shuffle_widget <- function(...,
                            shuffleId = NULL) {
 
   if (!inherits(options, "shuffle.options"))
-    stop("'options' must be generated with 'shuffle_options'", call. = FALSE)
-  args <- list(...)
-  nargs <- names(args)
-  if (is.null(nargs))
-    nargs <- rep_len("", length(args))
-  cards <- c(args[nzchar(nargs) == 0], card_list)
+    stop("'options' must be generated with 'shuffle_options()'", call. = FALSE)
+  if (is.null(shuffleId)) {
+    shuffleId <- random_id("shufflewidget")
+  } else {
+    check_id(shuffleId)
+  }
+  dots <- split_dots(list(...))
+  cards <- c(dots$unnamed, card_list)
   cards <- validate_cards(cards, shuffleId)
-  args <- args[nzchar(nargs) > 0]
 
-  options$options$itemSelector <- ".element-item"
+  opts <- options$options
+  for (opt in options$eval) {
+    opts[[opt]] <- JS(opts[[opt]])
+  }
+  if (length(opts) < 1)
+    opts <- setNames(list(), character(0))
 
   rendered_tags <- renderTags(x = cards)
-  rendered_nocard <- doRenderTags(no_card)
-  deps <- rendered_tags$dependencies
+  rendered_nocard <- renderTags(x = no_card)
+  deps <- c(rendered_tags$dependencies, rendered_nocard$dependencies)
 
   if (!is.null(shared_data) && is.SharedData(shared_data)) {
-    key <- shared_data$key()
     group <- shared_data$groupName()
-    shared_data <- shared_data$origData()
     deps <- c(deps, crosstalkLibs())
   } else {
-    key <- NULL
     group <- NULL
   }
 
-  x = list(
-    shared_data = shared_data,
+  x <- list(
     html = rendered_tags$html,
-    options = options,
-    nocard = rendered_nocard,
+    options = opts,
+    nocard = rendered_nocard$html,
     use_bs_grid = isTRUE(use_bs_grid),
     settings = list(
-      crosstalk_key = key,
       crosstalk_group = group
     )
   )
 
   createWidget(
-    name = 'shuffle_widget',
+    name = "shuffle_widget",
     x = x,
     dependencies = deps,
     width = width,
     height = height,
-    package = 'shufflecards',
+    package = "shufflecards",
     elementId = shuffleId,
     sizingPolicy = sizingPolicy(
       defaultWidth = "95%",
+      defaultHeight = "auto",
       viewer.defaultHeight = "100%",
       viewer.defaultWidth = "100%",
       knitr.figure = FALSE,
@@ -92,32 +137,3 @@ shuffle_widget <- function(...,
     )
   )
 }
-
-
-#' @title Add a dependency to Polyfill.io
-#'
-#' @description 'Shufflejs' doesn't work properly in Internet Explorer, you can use this function to make it work.
-#' It load a Polyfill from \url{https://polyfill.io/v2/docs/}.
-#'
-#' @export
-#'
-#' @examples
-#' \dontrun{
-#'
-#' # Use in Shiny UI
-#' fluidPage(
-#'   use_polyfill()
-#' )
-#'
-#' # Use in a RMarkdown chunk
-#' ```{r, echo=FALSE}
-#' shufflecards:::use_polyfill()
-#' ```
-#' }
-use_polyfill <- function() {
-  attachDependencies(
-    tags$div(),
-    polyfill_dependencies()
-  )
-}
-

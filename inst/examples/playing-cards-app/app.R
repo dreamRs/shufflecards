@@ -38,10 +38,10 @@ ui <- fluidPage(
   fluidRow(
     column(
       width = 7,
-      actionButton("sortValue", "Sort by value", icon = icon("sort-numeric-asc")),
-      actionButton("sortValueDesc", "Sort by value (decreasing)", icon = icon("sort-numeric-desc")),
-      actionButton("sortSuit", "Sort by suits", icon = icon("sort-alpha-asc")),
-      actionButton("random", "Random!", icon = icon("random"))
+      actionButton("sortValue", "Sort by value", icon = icon("arrow-down-1-9")),
+      actionButton("sortValueDesc", "Sort by value (decreasing)", icon = icon("arrow-down-9-1")),
+      actionButton("sortSuit", "Sort by suits", icon = icon("arrow-down-a-z")),
+      actionButton("random", "Random!", icon = icon("shuffle"))
     ),
     column(
       width = 5,

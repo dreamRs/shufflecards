@@ -13,9 +13,10 @@ knitr::opts_chunk$set(
   comment = "#>", 
   eval = FALSE
 )
+has_dplyr <- requireNamespace("dplyr", quietly = TRUE)
 ```
 
-```{r setup, eval=TRUE, warning=FALSE, message=FALSE}
+```{r setup, eval=has_dplyr, warning=FALSE, message=FALSE}
 library(shufflecards)
 library(dplyr)
 ```
@@ -173,7 +174,7 @@ To filter the grid, we can use the `id` of each card, and declare `id`s we want 
 
 We start by creating a `data.frame` with all our cards attributes : 
 
-```{r, eval=TRUE}
+```{r, eval=has_dplyr}
 is.even <- function(x) x %% 2 == 0
 
 cards_data <- tibble(
@@ -187,7 +188,7 @@ cards_data
 
 We can now filter this `tibble` to keep only cards we want, for example :
 
-```{r, eval=TRUE}
+```{r, eval=has_dplyr}
 cards_data %>% 
   filter(
     num >= 3 & num <= 9, # numbers between 3 and 9 (included)
@@ -224,6 +225,55 @@ observe({
     by = "id",
     filters = ids  # <- Vector of IDs to display
   )
+})
+```
+
+
+
+### Sort with several keys
+
+`arrange_cards()` accepts several keys: ties on the first key are sorted with the next ones. Cards without a value for a key are always placed last.
+
+```{r}
+arrange_cards("bsgrid", by = c("type", "value_num"), desc = TRUE)
+```
+
+
+### Filter by groups
+
+If cards have been created with a `groups` argument, use `filter_cards_groups()` to display cards belonging to some groups, and `filter_cards_reset()` to display all cards again. An empty vector of groups hides all cards (and displays the `no_card` content).
+
+```{r}
+filter_cards_groups("bsgrid", groups = c("even"))
+filter_cards_reset("bsgrid")
+```
+
+Use `shuffle_options(filter_mode = "all")` to only display cards belonging to all the selected groups.
+
+
+### Add, remove and update cards
+
+```{r}
+# add a card (an id is generated if not provided), the last sort is re-applied
+add_card("bsgrid", shuffle_card(value_num = 13, groups = "odd", tags$div("New card")))
+
+# remove one or several cards by id
+remove_card("bsgrid", c("card1", "card2"))
+
+# update values, title or groups of a card
+update_card("bsgrid", "card3", value_num = 100, title = "Updated!", groups = "even")
+```
+
+Cards created with `closable = TRUE` have a button to remove them.
+
+
+### Grid state
+
+A `shuffle_container()` is also an input: `input$<shuffleId>` gives the number of visible cards (`visibleItems`), the last sort and filter applied, and the list of cards with their `id` and visibility (`isVisible`).
+
+```{r}
+observe({
+  str(input$bsgrid$visibleItems)
 })
 ```
 

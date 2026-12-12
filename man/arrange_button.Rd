@@ -17,7 +17,8 @@ arrange_button(
 \arguments{
 \item{label}{The contents of the button.}
 
-\item{by}{Key(s) defined in \code{shuffle_card} to sort elements.}
+\item{by}{Key(s) defined in \code{shuffle_card} to sort elements,
+or \code{"random"} to randomize cards order.}
 
 \item{desc}{Logical, set to \code{TRUE} to sort in decreasing order.}
 
@@ -25,15 +26,24 @@ arrange_button(
 'primary', 'danger', 'warning' or 'success'. Or use an arbitrary strings to add a
 custom class, e.g. : with \code{status = 'myClass'}, buttons will have class \code{btn-myClass}.}
 
-\item{icon}{An optional icon to appear on the button.}
+\item{icon}{An optional icon to appear on the button, e.g. created with \code{\link[shiny]{icon}}.}
 
 \item{width}{The width of the input, e.g. \code{'400px'}, or \code{'100\%'}.}
 
 \item{...}{Named attributes to be applied to the button.}
+}
+\value{
+A \code{shiny.tag} object (a \code{button}).
 }
 \description{
 Arrange a Shuffle grid in \strong{RMarkdown}.
 }
 \note{
 Use \code{\link{rmd_group_buttons}} to position several buttons.
+}
+\examples{
+arrange_button("Sort by value", by = "value")
+
+# sort with several keys
+arrange_button("Sort by suit then value", by = c("suit", "value"))
 }

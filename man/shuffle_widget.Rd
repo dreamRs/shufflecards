@@ -21,8 +21,10 @@ shuffle_widget(
 
 \item{card_list}{Alternative list of \code{shuffle_card}s to include.}
 
-\item{shared_data}{A `crosstalk` \code{\link[crosstalk]{SharedData}} object
-where a row represent a \code{\link{shuffle_card}} and can be used for filter the grid.}
+\item{shared_data}{A \code{crosstalk} \code{\link[crosstalk]{SharedData}} object
+where a row represent a \code{\link{shuffle_card}} and can be used for filter the grid.
+Cards must have a \code{key} argument matching the keys of the \code{SharedData} object
+(see example).}
 
 \item{options}{Options for Shuffle, see \code{\link{shuffle_options}}.}
 
@@ -39,7 +41,50 @@ a width between 1 and 12 in \code{\link{shuffle_card}}.}
 \item{shuffleId}{Use an explicit element ID for the widget.
 Needed to associate the widget to \code{\link{rmd_group_buttons}}.}
 }
+\value{
+An \code{htmlwidget} object.
+}
 \description{
 Create a grid layout in \strong{RMarkdown}.
  Arrange the grid with \code{\link{arrange_button}}s and filter it with crosstalk inputs.
+}
+\examples{
+library(crosstalk)
+
+deck <- expand.grid(
+  suit = c("hearts", "spades", "diamonds", "clubs"),
+  value = c("a", 2:10, "j", "q", "k"),
+  stringsAsFactors = FALSE
+)
+deck$order <- rep(1:13, each = 4)
+deck$key <- paste(deck$suit, deck$value, sep = "_")
+shared_deck <- SharedData$new(deck, key = ~key)
+
+grid <- shuffle_widget(
+  shuffleId = "deck",
+  shared_data = shared_deck,
+  no_card = "No card to display!",
+  card_list = lapply(
+    X = seq_len(nrow(deck)),
+    FUN = function(i) {
+      shuffle_card(
+        key = deck$key[i], # to filter with crosstalk
+        order = deck$order[i], # to sort
+        playing_card(deck$suit[i], deck$value[i])
+      )
+    }
+  )
+)
+
+if (interactive()) {
+  htmltools::browsable(htmltools::tagList(
+    filter_checkbox("suit", "Suit:", shared_deck, ~suit, inline = TRUE),
+    rmd_group_buttons(
+      shuffleId = "deck",
+      arrange_button("Sort by value", "order"),
+      arrange_button("Random", "random")
+    ),
+    grid
+  ))
+}
 }

@@ -1,121 +1,124 @@
-context("test-update")
 
-session <- as.environment(list(
-  ns = identity,
-  sendInputMessage = function(inputId, message) {
-    session$lastInputMessage = list(id = inputId, message = message)
-  }
-))
+session <- fake_session()
 
 test_that("arrange_cards works", {
   arrange_cards(session = session, "grid", by = "value")
 
   expect_identical(session$lastInputMessage$id, "grid")
-  expect_identical(session$lastInputMessage$message$type, "sort")
-  expect_identical(session$lastInputMessage$message$sortBy, "value")
-  expect_identical(session$lastInputMessage$message$decreasing, FALSE)
-  expect_identical(session$lastInputMessage$message$random, FALSE)
+  msg <- session$lastInputMessage$message
+  expect_identical(msg$type, "sort")
+  expect_identical(to_json(msg$sortBy), "[\"value\"]")
+  expect_identical(msg$decreasing, FALSE)
+  expect_identical(msg$random, FALSE)
 
-  arrange_cards(session = session, "grid", by = "value2", desc = TRUE)
+  arrange_cards(session = session, "grid", by = c("value2", "value3"), desc = TRUE)
+  msg <- session$lastInputMessage$message
+  expect_identical(to_json(msg$sortBy), "[\"value2\",\"value3\"]")
+  expect_identical(msg$decreasing, TRUE)
 
-  expect_identical(session$lastInputMessage$id, "grid")
-  expect_identical(session$lastInputMessage$message$type, "sort")
-  expect_identical(session$lastInputMessage$message$sortBy, "value2")
-  expect_identical(session$lastInputMessage$message$decreasing, TRUE)
-  expect_identical(session$lastInputMessage$message$random, FALSE)
+  expect_error(arrange_cards(session = session, "grid", by = 1))
 })
-
-
 
 test_that("randomize_cards works", {
   randomize_cards(session = session, "grid")
 
-  expect_identical(session$lastInputMessage$id, "grid")
-  expect_identical(session$lastInputMessage$message$type, "sort")
-  expect_null(session$lastInputMessage$message$sortBy)
-  expect_null(session$lastInputMessage$message$numeric)
-  expect_null(session$lastInputMessage$message$decreasing)
-  expect_identical(session$lastInputMessage$message$random, TRUE)
+  msg <- session$lastInputMessage$message
+  expect_identical(msg$type, "sort")
+  expect_null(msg$sortBy)
+  expect_identical(msg$random, TRUE)
 })
-
-
 
 test_that("filter_cards_groups works", {
   filter_cards_groups(session = session, "grid", groups = "A")
 
-  expect_identical(session$lastInputMessage$id, "grid")
-  expect_identical(session$lastInputMessage$message$type, "filter-groups")
-  expect_identical(session$lastInputMessage$message$groups, "A")
+  msg <- session$lastInputMessage$message
+  expect_identical(msg$type, "filter-groups")
+  # always an array, even with one group
+  expect_identical(to_json(msg$groups), "[\"A\"]")
 
   filter_cards_groups(session = session, "grid", groups = c("A", "B"))
-  expect_identical(session$lastInputMessage$message$groups, c("A", "B"))
+  expect_identical(to_json(session$lastInputMessage$message$groups), "[\"A\",\"B\"]")
+
+  filter_cards_groups(session = session, "grid", groups = NULL)
+  expect_identical(to_json(session$lastInputMessage$message$groups), "[]")
+
+  filter_cards_reset(session = session, "grid")
+  expect_identical(session$lastInputMessage$message$type, "filter-all")
 })
-
-
 
 test_that("filter_cards works", {
   filter_cards(session = session, "grid", by = "id", filters = list(a = TRUE, b = FALSE))
 
-  expect_identical(session$lastInputMessage$id, "grid")
-  expect_identical(session$lastInputMessage$message$type, "filter-custom")
-  expect_identical(session$lastInputMessage$message$filterBy, "id")
+  msg <- session$lastInputMessage$message
+  expect_identical(msg$type, "filter-custom")
+  expect_identical(msg$filterBy, "id")
 
   # named list
-  expect_length(session$lastInputMessage$message$filterList, 2)
-  expect_true(session$lastInputMessage$message$filterList$a)
-  expect_false(session$lastInputMessage$message$filterList$b)
+  expect_length(msg$filterList, 2)
+  expect_true(msg$filterList$a)
+  expect_false(msg$filterList$b)
+
+  # named logical vector
+  filter_cards(session = session, "grid", by = "id", filters = c(a = TRUE, b = FALSE))
+  msg <- session$lastInputMessage$message
+  expect_identical(names(msg$filterList), c("a", "b"))
+  expect_false(msg$filterList$b)
 
   # two-columns data.frame
   filter_cards(session = session, "grid", by = "id", filters = data.frame(var1 = c("a", "b"), var2 = c(TRUE, FALSE)))
-  expect_length(session$lastInputMessage$message$filterList, 2)
-  expect_true(session$lastInputMessage$message$filterList$a)
-  expect_false(session$lastInputMessage$message$filterList$b)
+  msg <- session$lastInputMessage$message
+  expect_length(msg$filterList, 2)
+  expect_true(msg$filterList$a)
+  expect_false(msg$filterList$b)
 
   # one-column data.frame
   filter_cards(session = session, "grid", by = "id", filters = data.frame(var1 = c("a")))
-  expect_length(session$lastInputMessage$message$filterList, 1)
-  expect_true(session$lastInputMessage$message$filterList$a)
-  expect_null(session$lastInputMessage$message$filterList$b)
+  msg <- session$lastInputMessage$message
+  expect_length(msg$filterList, 1)
+  expect_true(msg$filterList$a)
 
   # character vector
   filter_cards(session = session, "grid", by = "id", filters = c("a"))
-  expect_length(session$lastInputMessage$message$filterList, 1)
   expect_true(session$lastInputMessage$message$filterList$a)
-  expect_null(session$lastInputMessage$message$filterList$b)
+
+  # empty vector -> empty object, hide everything
+  filter_cards(session = session, "grid", by = "id", filters = character(0))
+  expect_identical(to_json(session$lastInputMessage$message$filterList), "{}")
+
+  # custom key
+  filter_cards(session = session, "grid", by = "letter", filters = c("a"))
+  expect_identical(session$lastInputMessage$message$filterBy, "data-letter")
 
   # Invalid format
   expect_error(filter_cards(session = session, "grid", by = "id", filters = data.frame(var2 = c(TRUE, FALSE), var1 = c("a", "b"))))
-  expect_warning(filter_cards(session = session, "grid", by = "id", filters = list(a = c(TRUE, TRUE), b = c(FALSE, TRUE))))
+  expect_error(filter_cards(session = session, "grid", by = "id", filters = list(TRUE)))
+  expect_warning(filter_cards(session = session, "grid", by = "id", filters = list(a = c(TRUE, TRUE))))
+  expect_warning(filter_cards(session = session, "grid", by = "id", filters = list(a = NA)))
 })
-
-
 
 test_that("update_shuffle works", {
   update_shuffle(session = session, "grid")
-
-  expect_identical(session$lastInputMessage$id, "grid")
   expect_identical(session$lastInputMessage$message$type, "update")
 })
 
-
-
 test_that("update_card works", {
-  # update attribute
   update_card(session = session, "grid", cardId = "A", value = 12)
 
-  expect_identical(session$lastInputMessage$id, "grid")
-  expect_identical(session$lastInputMessage$message$type, "update-card")
-  expect_identical(session$lastInputMessage$message$id, "A")
+  msg <- session$lastInputMessage$message
+  expect_identical(msg$type, "update-card")
+  expect_identical(msg$id, "A")
+  expect_identical(msg$args, list(value = 12))
+  expect_null(msg$title)
+  expect_null(msg$groups)
 
-  expect_named(session$lastInputMessage$message$args)
-  expect_identical(names(session$lastInputMessage$message$args), "data-value")
-
-  expect_null(session$lastInputMessage$message$title)
-
-  # update title
   update_card(session = session, "grid", cardId = "A", title = "New title")
-  expect_null(session$lastInputMessage$message$args)
-  expect_identical(session$lastInputMessage$message$title, "New title")
+  msg <- session$lastInputMessage$message
+  expect_null(msg$args)
+  expect_identical(msg$title, "New title")
+
+  update_card(session = session, "grid", cardId = "A", groups = "g1")
+  expect_identical(to_json(session$lastInputMessage$message$groups), "[\"g1\"]")
+
+  expect_error(update_card(session = session, "grid", cardId = "A", 12))
+  expect_error(update_card(session = session, "grid", cardId = "A", value = 1:2))
 })
-
-

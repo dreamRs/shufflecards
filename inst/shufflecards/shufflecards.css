@@ -1,0 +1,88 @@
+/* shufflecards styles - all classes are prefixed to avoid conflicts */
+
+.shuffle-nodata {
+  text-align: center;
+  line-height: 100px;
+}
+
+.sc-border {
+  padding: 5px;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+/* Bootstrap grid sizer, only used to measure column width */
+.sc-sizer {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Close button (closable cards) - pure CSS cross */
+.sc-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  z-index: 1;
+}
+.sc-remove::before,
+.sc-remove::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: 60%;
+  top: 50%;
+  left: 20%;
+  background: currentColor;
+}
+.sc-remove::before {
+  transform: rotate(45deg);
+}
+.sc-remove::after {
+  transform: rotate(-45deg);
+}
+.sc-remove:hover,
+.sc-remove:focus-visible {
+  color: #1ebcc5;
+}
+
+.sc-closable {
+  padding-top: 30px;
+}
+
+/* Thumbnails */
+.sc-thumbnail {
+  display: block;
+  padding: 4px;
+  line-height: 1.4;
+  background-color: inherit;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sc-thumbnail-title {
+  margin: 5px;
+}
+.sc-thumbnail-content {
+  margin: 0 5px 5px 5px;
+}
+.sc-item-image {
+  overflow: hidden;
+  box-sizing: border-box;
+  text-align: center;
+  margin-bottom: 5px;
+}
+.sc-item-image img {
+  max-width: 100%;
+  transition: all 0.3s;
+}
+.sc-item-image:hover img {
+  transform: scale(1.05);
+}
